@@ -1,0 +1,71 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# .gitignore — Face Recognition Attendance System
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Environment / secrets ────────────────────────────────────────────────────
+face-service/.env
+.env
+*.pem
+*.key
+*.crt
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+.venv/
+venv/
+env/
+
+# ── InsightFace models (large binary files, download at runtime) ─────────────
+face-service/models/
+!face-service/models/.gitkeep
+
+# ── Unknown face images (user data, not source code) ────────────────────────
+face-service/static/unknown/*.jpg
+face-service/static/unknown/*.png
+face-service/static/unknown/*.jpeg
+!face-service/static/unknown/.gitkeep
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+face-service/logs/
+!face-service/logs/.gitkeep
+*.log
+
+# ── MongoDB data (Docker volume, managed outside the repo) ───────────────────
+mongo_data/
+
+# ── OS generated ─────────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ── IDEs ─────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Testing ──────────────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ── Type checking ────────────────────────────────────────────────────────────
+.mypy_cache/
+.ruff_cache/

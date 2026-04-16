@@ -1,0 +1,48 @@
+# ─────────────────────────────────────────────────────────────
+# Face Recognition Attendance System — Python dependencies
+# GPU: NVIDIA RTX 3060 via ONNX Runtime + CUDA
+# ─────────────────────────────────────────────────────────────
+
+# ── Web framework ─────────────────────────────────────────────
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+python-multipart==0.0.9          # for UploadFile support
+
+# ── Settings / config ─────────────────────────────────────────
+pydantic-settings==2.2.1
+python-dotenv==1.0.1
+
+# ── Database ──────────────────────────────────────────────────
+motor==3.4.0                     # async MongoDB driver
+pymongo==4.7.2                   # motor dependency / sync utils
+bson                             # already part of pymongo; explicit for clarity
+
+# ── Computer vision ───────────────────────────────────────────
+opencv-python-headless==4.9.0.80 # headless = no Qt/GUI dependencies
+
+# ── Face recognition ──────────────────────────────────────────
+insightface==0.7.3
+# ONNX Runtime with CUDA — must match your CUDA version.
+# For CUDA 12.x:  onnxruntime-gpu==1.18.0
+# For CUDA 11.x:  onnxruntime-gpu==1.16.3
+onnxruntime-gpu==1.18.0
+
+# ── Face tracking ─────────────────────────────────────────────
+bytetracker==0.2.3               # ByteTrack Python wrapper (preferred)
+lap==0.4.0                       # Linear assignment — required by bytetracker
+                                 # AND by the KalmanIoUTracker fallback
+scipy==1.13.0                    # Fallback linear_sum_assignment if lap absent
+
+# ── Async HTTP client (for webhooks) ──────────────────────────
+httpx==0.27.0
+
+# ── Numeric / scientific ──────────────────────────────────────
+numpy==1.26.4
+scipy==1.13.0                    # Used internally by insightface
+
+# ── Logging ───────────────────────────────────────────────────
+loguru==0.7.2
+
+# ── Utilities ─────────────────────────────────────────────────
+Pillow==10.3.0                   # Image I/O helpers (insightface dep)
+aiofiles==23.2.1                 # Async file I/O

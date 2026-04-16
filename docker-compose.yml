@@ -1,0 +1,113 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# docker-compose.yml — Face Recognition Attendance System
+#
+# Services:
+#   face-service   FastAPI + InsightFace  (GPU)
+#   mongodb        MongoDB 7
+#
+# Usage:
+#   docker compose up -d
+#   docker compose logs -f face-service
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── MongoDB ──────────────────────────────────────────────────────────────
+  mongodb:
+    image: mongo:7.0
+    container_name: face_mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: face_attendance
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"        # Expose for local admin tools (Compass, etc.)
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ── Face Service (FastAPI + InsightFace) ─────────────────────────────────
+  face-service:
+    build:
+      context: ./face-service
+      dockerfile: Dockerfile
+    container_name: face_service
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      # ── MongoDB ──────────────────────────────────────────
+      MONGO_URI: "mongodb://mongodb:27017"
+      MONGO_DB: "face_attendance"
+
+      # ── Camera ───────────────────────────────────────────
+      # Set to RTSP URL for IP camera, e.g.:
+      # CAMERA_SOURCE: "rtsp://admin:password@192.168.1.100:554/stream1"
+      CAMERA_SOURCE: "0"
+      CAMERA_ID: "CAM-01"
+      FRAME_WIDTH: "640"
+      PROCESS_EVERY_N_FRAMES: "5"
+      MAX_CAPTURE_FPS: "0"        # 0 = uncapped; set to e.g. "15" to cap decode rate
+
+      # ── InsightFace ──────────────────────────────────────
+      INSIGHTFACE_MODEL_NAME: "buffalo_l"
+      INSIGHTFACE_CTX_ID: "0"          # 0 = first GPU
+      DET_SCORE_THRESH: "0.5"
+
+      # ── Recognition ──────────────────────────────────────
+      SIMILARITY_THRESHOLD: "0.6"
+
+      # ── Attendance ───────────────────────────────────────
+      ATTENDANCE_COOLDOWN_SECONDS: "600"
+
+      # ── Webhook (optional) ───────────────────────────────
+      EXTERNAL_API_ENABLED: "false"
+      # EXTERNAL_API_URL: "https://your-system.example.com/api/attendance"
+      # EXTERNAL_API_SECRET: "your-secret-token"
+
+      # ── Logging ──────────────────────────────────────────
+      LOG_LEVEL: "INFO"
+
+    volumes:
+      # Persist unknown face images on the host
+      - ./face-service/static/unknown:/app/static/unknown
+      # Persist downloaded InsightFace models
+      - ./face-service/models:/app/models
+      # Persist log files
+      - ./face-service/logs:/app/logs
+      # Mount webcam device (comment out if using RTSP)
+      # - /dev/video0:/dev/video0
+
+    ports:
+      - "8000:8000"
+
+    # ── NVIDIA GPU access ─────────────────────────────────
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+    # Pass GPU device for older compose versions
+    # runtime: nvidia
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s    # InsightFace model download can take time on first run
+
+
+volumes:
+  mongo_data:
+    driver: local
